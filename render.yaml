@@ -1,0 +1,45 @@
+databases:
+  - name: conexa-movies-db
+    plan: free
+    region: oregon
+    databaseName: conexa_movies
+    user: conexa_user
+
+services:
+  - name: conexa-movies-cache
+    type: redis
+    plan: free
+    region: oregon
+    ipAllowList:
+      - source: 0.0.0.0/0
+
+  - name: conexa-movies-api
+    type: web
+    env: docker
+    plan: free
+    region: oregon
+    branch: master
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 60m
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_LOGGING
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: conexa-movies-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: conexa-movies-cache
+          property: connectionString

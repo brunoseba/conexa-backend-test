@@ -1,0 +1,72 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev           # usa la etapa dev del Dockerfile con hot-reload
+    container_name: nest-api
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "3000:3000"   # API
+      - "9229:9229"   # Debug opcional
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      # App
+      NODE_ENV: development
+      PORT: 3000
+      # Logging
+      LOG_LEVEL: debug
+      LOG_FORMAT: pretty
+      LOG_INCLUDE_STACK: true
+      LOG_CORRELATION_ID: true
+      # DB
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: app_user
+      DB_PASSWORD: app_pass
+      DB_NAME: app_db
+      # Redis
+      REDIS_URL: redis://redis:6379
+      # JWT
+      JWT_SECRET: super_secret_key
+      JWT_EXPIRES_IN: 60m
+    command: npm run start:dev
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # --- PostgreSQL ---
+  postgres:
+    image: postgres:16-alpine
+    container_name: app-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_pass
+      POSTGRES_DB: app_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # --- Redis ---
+  redis:
+    image: redis:7-alpine
+    container_name: app-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:
