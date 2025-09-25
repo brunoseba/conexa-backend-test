@@ -5,7 +5,7 @@ import { AppConfigService } from '../config/config.service';
 @Module({})
 export class DocumentationModule {
   static setupSwagger(app: any, configService: AppConfigService) {
-    if (configService.nodeEnv !== 'production') {
+    // Swagger disponible en todos los entornos
       const swagger = new DocumentBuilder()
         .setTitle('Conexa Movies API')
         .setDescription('Star Wars Movies Management API')
@@ -182,6 +182,5 @@ export class DocumentationModule {
           });
         `,
       });
-    }
   }
 }
